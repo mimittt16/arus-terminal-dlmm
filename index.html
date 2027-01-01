@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://dlmm.datapi.meteora.ag; base-uri 'none'; form-action 'none'">
+<title>Arus — Terminal DLMM</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 22 12 3h7L8 22zM8 29 23 3l4 7-11 19zM20 29l8-14 4 7-4 7z"/></svg>Arus <span>TERMINAL</span></div>
+<div class="status"><b id="state" role="status">Memuat</b><time id="stamp">—</time><button id="refresh" title="Muat ulang (R)" aria-label="Muat ulang">↻</button></div>
+</div></header>
+<main class="wrap">
+<div class="heading"><h1>Pasar DLMM</h1><span>Meteora / Solana · 100 teratas menurut volume 24 jam</span></div>
+<p id="notice" role="status" hidden></p>
+<section class="funnel" aria-label="Simulasi funnel generik">
+<div><small>Pool masuk</small><strong id="incoming">—</strong></div>
+<div><small>Aktif &amp; lolos TVL</small><strong id="active">—</strong></div>
+<div><small>Kandidat</small><strong id="candidates">—</strong></div>
+<p><b>Simulasi filter generik</b><br>Pool aktif dengan volume positif → minimum TVL → minimum fee/TVL. Pencarian hanya menyaring tabel.</p>
+</section>
+<div class="layout">
+<section class="panel market">
+<div class="tools">
+<label class="search">Cari pair <kbd>/</kbd><input type="search" id="query" placeholder="Contoh: SOL" autocomplete="off"></label>
+<label>Min TVL ($)<input type="number" min="0" step="any" id="tvl" value="10000"></label>
+<label>Min fee/TVL (%)<input type="number" min="0" step="any" id="ratio" value="0.01"></label>
+<button id="clear">Semua</button>
+</div>
+<div class="caption"><h2>Pool <span id="count"></span></h2><span>USD · 24 jam</span></div>
+<div class="scroll" tabindex="0" aria-label="Tabel pool, geser untuk kolom lainnya">
+<table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table>
+<p id="empty">Mengambil data Meteora…</p>
+</div>
+</section>
+<aside class="panel">
+<div class="caption"><h2>Detail pool</h2><span id="category"></span></div>
+<p id="placeholder">Pilih pair dari tabel.</p>
+<div id="detail" hidden>
+<h3 id="pair"></h3><code id="pool"></code>
+<dl id="metrics"></dl>
+<h2>Volume kumulatif</h2>
+<small>USD · hingga saat ini</small>
+<div id="chart"></div>
+<p id="bars"></p>
+</div>
+</aside>
+</div>
+<footer><p>Hanya baca · Bukan saran finansial. APR estimasi = fee 24 jam / TVL × 365, tanpa compounding atau biaya lain.</p>
+<p><kbd>/</kbd> Cari <kbd>R</kbd> Perbarui <kbd>Esc</kbd> Hapus pencarian · Otomatis setiap 60 dtk</p></footer>
+</main>
+</body>
+</html>
