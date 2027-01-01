@@ -8,23 +8,93 @@
 <title>Arus — Terminal DLMM</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<script defer src="chart.js"></script>
+<script defer src="paper.js"></script>
+<script defer src="watch.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
 <header><div class="wrap top">
 <div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 22 12 3h7L8 22zM8 29 23 3l4 7-11 19zM20 29l8-14 4 7-4 7z"/></svg>Arus <span>TERMINAL</span></div>
-<div class="status"><b id="state" role="status">Memuat</b><time id="stamp">—</time><button id="refresh" title="Muat ulang (R)" aria-label="Muat ulang">↻</button></div>
+<div class="status"><button id="connect">Connect wallet</button><b id="state" role="status">Memuat</b><time id="stamp">—</time><button id="refresh" title="Muat ulang (R)" aria-label="Muat ulang">↻</button></div>
 </div></header>
+<dialog id="connection" aria-labelledby="connectTitle">
+<h2 id="connectTitle">Hubungkan untuk memantau LP</h2>
+<p>Pilih ekstensi Solana di browser. Arus hanya membaca alamat publik. Jangan masukkan frasa pemulihan atau kunci pribadi.</p>
+<div id="providers" class="group"><button>Phantom</button><button>Solflare</button></div>
+<p id="connectionStatus" role="status"></p>
+<button id="disconnect" hidden>Putuskan</button>
+<button id="dismiss">Tutup</button>
+</dialog>
 <main class="wrap">
-<div class="heading"><h1>Pasar DLMM</h1><span>Meteora / Solana · 100 teratas menurut volume 24 jam</span></div>
+<section id="consent" class="panel" hidden>
+<h2>LIVE · Pantau saja</h2>
+<p>LP dapat kehilangan modal. Harga dan data posisi bisa terlambat. Mengaktifkan pemantauan mengirim alamat publik ke Meteora untuk membaca posisi mainnet. Arus tidak dapat bertransaksi. Bukan saran finansial.</p>
+<button id="enable">Saya paham risiko · Aktifkan LIVE Pantau</button>
+<button id="decline">Tetap PAPER</button>
+</section>
 <p id="notice" role="status" hidden></p>
+<p id="triggered" role="alert" hidden></p>
+<div class="layout">
+<section class="panel plot">
+<div class="strip">
+<h1 id="pair">Pasar DLMM</h1><b id="spot">—</b><small>Y/X</small>
+<div id="period" class="group"><button value="5" aria-pressed="true">5m</button><button value="30">30m</button><button value="60">1j</button></div>
+</div>
+<div class="strip stats"><span id="category"></span><code id="pool"></code></div>
+<div id="metrics"></div>
+<div class="strip"><small id="source">Meteora · Menunggu harga</small><small>WIB</small></div>
+<canvas id="plot" aria-label="Harga dan volume. Geser garis Entry, TP atau SL."></canvas>
+<div class="strip levels"><small>PAPER · Geser garis</small><span id="levels"></span><button id="reset">Atur ulang</button></div>
+<div class="strip alerts">
+<b>Alert lokal</b>
+<select id="side" aria-label="Kondisi harga"><option value="up">Harga ≥</option><option value="down">Harga ≤</option></select>
+<input id="target" type="number" min="0" step="any" placeholder="Harga Y/X" aria-label="Target harga">
+<button id="add">+ Alert</button>
+</div>
+<div id="alerts"></div><p id="feedback" role="status"></p>
+</section>
+<aside class="panel">
+<section id="watch" hidden>
+<div class="strip"><b class="badge">LIVE · PANTAU</b><button id="back">Kembali PAPER</button></div>
+<p id="account"></p>
+<h2>LP mainnet · Hanya baca</h2>
+<p id="watchStatus" role="status"></p>
+<div id="portfolio"></div>
+<div class="group"><button id="prev">Sebelumnya</button><button id="next">Berikutnya</button></div>
+<p>Risiko kehilangan modal. Data bisa terlambat. Buka, tutup dan klaim fee tidak tersedia. Bukan saran finansial.</p>
+<small>Simulasi PAPER yang aktif tetap berjalan terpisah. Garis grafik hanya untuk PAPER.</small>
+</section>
+<div id="paper">
+<div class="strip"><b class="badge">PAPER</b><span>Saldo virtual</span><b id="cash">$1,000.00</b></div>
+<nav id="tabs" class="group"><button value="trade" aria-pressed="true">Trade</button><button value="orders">Orders</button><button value="position">Position</button></nav>
+<section id="trade">
+<small>Pool terpilih</small><h2 id="activePair">—</h2>
+<p>Nominal LP</p><div class="group" id="sizes"><button>$25</button><button>$50</button><button aria-pressed="true">$100</button><button>$250</button></div>
+<button id="open" disabled>Buka LP paper</button>
+<p>Keluar dari sisa posisi</p><div class="group" id="parts"><button>25%</button><button>50%</button><button>75%</button><button aria-pressed="true">100%</button></div>
+<button id="close" disabled>Keluar paper</button>
+</section>
+<section id="orders" hidden><h2>Riwayat paper</h2><ol id="history"></ol></section>
+<section id="position" hidden><h2>Posisi LP paper</h2><p id="details"></p><button id="focusPool">Lihat pool posisi</button></section>
+<p id="message" role="status"></p>
+<button id="cancel" hidden>Batalkan order</button>
+<dl>
+<div><dt id="holding">Posisi LP</dt><dd id="principal">—</dd></div>
+<div><dt>Estimasi fee</dt><dd id="earned">—</dd></div>
+<div><dt>PnL paper termasuk fee</dt><dd id="profit">—</dd></div>
+</dl>
+<small>Simulasi LP 50/50 · Bukan saran finansial. Satu posisi per tab. TP/SL mengikuti sampel harga live.</small>
+</div>
+</aside>
+</div>
+<div class="heading"><h2>Pasar DLMM</h2><span>Meteora / Solana · 100 teratas menurut volume 24 jam</span></div>
 <section class="funnel" aria-label="Simulasi funnel generik">
 <div><small>Pool masuk</small><strong id="incoming">—</strong></div>
 <div><small>Aktif &amp; lolos TVL</small><strong id="active">—</strong></div>
 <div><small>Kandidat</small><strong id="candidates">—</strong></div>
 <p><b>Simulasi filter generik</b><br>Pool aktif dengan volume positif → minimum TVL → minimum fee/TVL. Pencarian hanya menyaring tabel.</p>
 </section>
-<div class="layout">
 <section class="panel market">
 <div class="tools">
 <label class="search">Cari pair <kbd>/</kbd><input type="search" id="query" placeholder="Contoh: SOL" autocomplete="off"></label>
@@ -38,19 +108,6 @@
 <p id="empty">Mengambil data Meteora…</p>
 </div>
 </section>
-<aside class="panel">
-<div class="caption"><h2>Detail pool</h2><span id="category"></span></div>
-<p id="placeholder">Pilih pair dari tabel.</p>
-<div id="detail" hidden>
-<h3 id="pair"></h3><code id="pool"></code>
-<dl id="metrics"></dl>
-<h2>Volume kumulatif</h2>
-<small>USD · hingga saat ini</small>
-<div id="chart"></div>
-<p id="bars"></p>
-</div>
-</aside>
-</div>
 <footer><p>Hanya baca · Bukan saran finansial. APR estimasi = fee 24 jam / TVL × 365, tanpa compounding atau biaya lain.</p>
 <p><kbd>/</kbd> Cari <kbd>R</kbd> Perbarui <kbd>Esc</kbd> Hapus pencarian · Otomatis setiap 60 dtk</p></footer>
 </main>
